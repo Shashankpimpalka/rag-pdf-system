@@ -1,9 +1,11 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, status
+from fastapi import FastAPI, UploadFile, File, HTTPException, status, Body
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 import shutil
 import os
 from pathlib import Path
+import py_eureka_client.eureka_client as eureka_client
+from contextlib import asynccontextmanager
 
 from app.config import get_settings
 from app.models.schemas import (
@@ -19,8 +21,20 @@ from app.services.qa_service import QAService
 # Initialize settings
 settings = get_settings()
 
+# Register with Eureka server
+async def lifespan(app: FastAPI):
+    await eureka_client.init_async(
+        eureka_server=settings.EUREKA_SERVER,
+        app_name=settings.APPNAME,
+        instance_port=settings.INSTANCE_PORT,
+        instance_host="localhost"
+    )
+    yield
+
 # Create FastAPI app
 app = FastAPI(
+    lifespan=lifespan,
+    root_path="/pdf-chatbot-service" ,
     title=settings.app_name,
     version=settings.app_version,
     description="RAG-based PDF Question Answering System using LangChain and FAISS"
@@ -135,6 +149,25 @@ async def upload_pdf(file: UploadFile = File(...)):
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error processing PDF: {str(e)}"
+        )
+    
+@app.post("/chat-with-jarvis")
+async def chat_with_jarvis(prompt: str = Body(embed=True)):
+    """Chat with Jarvis without context - for testing LLM response"""
+
+
+    try:
+        print(f"\n💬 Chatting with Jarvis: {prompt}")
+        
+        response = qa_service.llm.invoke(prompt)
+        
+        print(f"🤖 Jarvis says: {response}")
+        
+        return response
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error chatting with Jarvis: {str(e)}"
         )
 
 @app.post("/ask", response_model=QuestionResponse, tags=["Question Answering"])

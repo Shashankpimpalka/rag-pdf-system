@@ -3,7 +3,7 @@ from functools import lru_cache
 
 class Settings(BaseSettings):
     # Application
-    app_name: str = "RAG PDF System"
+    app_name: str = "RAG-pdf-chatbot-service"
     app_version: str = "1.0.0"
     debug: bool = True
     
@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     # Server
     host: str = "0.0.0.0"
     port: int = 8000
+
+
+    # Service Discovery Eureka
+    EUREKA_SERVER: str = "http://localhost:8761/eureka" # URL of your Eureka Server
+    APPNAME: str = "pdf-chatbot-service"
+    INSTANCE_PORT: int = 8000
+    ROOT_PATH: str = "pdf-chatbot-service"
     
     class Config:
         env_file = ".env"
