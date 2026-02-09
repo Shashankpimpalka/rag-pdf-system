@@ -22,3 +22,6 @@ faiss-cpu
 
 # Utilities
 python-dotenv
+
+#Eureka Client Registration
+py-eureka-client

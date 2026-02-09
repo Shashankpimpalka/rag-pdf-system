@@ -18,3 +18,6 @@ rag-pdf-system/
 ├── requirements.txt
 ├── .env
 └── README.md
+
+Run Project :
+python3.14 -m uvicorn app.main:app --reload;
